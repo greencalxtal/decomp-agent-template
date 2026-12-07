@@ -1,0 +1,22 @@
+# Game / binary artifacts (NEVER commit)
+orig/
+build/
+gen/
+gamefiles/
+*.iso
+*.nkit.iso
+*.dol
+*.rel
+*.elf
+*.bin
+*.vpk
+*.suprx
+*.skprx
+*.prx
+*.pdb
+
+# Agent / editor scratch
+.ai/
+.DS_Store
+__pycache__/
+*.pyc
