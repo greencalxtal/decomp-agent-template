@@ -10,12 +10,14 @@ Usage:
   scripts/board.py state ID STATE
   scripts/board.py add --lane L --task TEXT --done-when TEXT [--id ID]
   scripts/board.py why ID
+  scripts/board.py brief [--lanes offline,decomp,docs]
 """
 from __future__ import annotations
 
 import argparse
 import json
 import re
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -255,6 +257,48 @@ def cmd_why(args: argparse.Namespace) -> int:
     return 0
 
 
+def git(*args: str) -> str:
+    try:
+        res = subprocess.run(
+            ["git", *args], cwd=ROOT, capture_output=True, text=True, check=False
+        )
+    except OSError:
+        return ""
+    return res.stdout.strip() if res.returncode == 0 else ""
+
+
+def cmd_brief(args: argparse.Namespace) -> int:
+    """One screen of state for a fresh chat: what to do next and where it stopped."""
+    rows = parse_rows(BOARD.read_text(encoding="utf-8"))
+    branch = git("rev-parse", "--abbrev-ref", "HEAD")
+    head = git("log", "-1", "--format=%h %s")
+    dirty = [ln for ln in git("status", "--porcelain").splitlines() if ln.strip()]
+    paused = (LOOP / "PAUSE").exists()
+    print(f"project : {ROOT.name}")
+    print(f"branch  : {branch or '?'}  head {head or '?'}")
+    print(f"tree    : {'clean' if not dirty else str(len(dirty)) + ' uncommitted path(s)'}")
+    print(f"pause   : {'yes (build/loop/PAUSE)' if paused else 'no'}")
+    for lane in args.lanes.split(","):
+        ready = [r for r in rows if r["lane"] == lane and r["state"] == "ready"]
+        if ready:
+            print(f"next    : {lane:<7} {ready[0]['id']} {ready[0]['task'][:70]}")
+        else:
+            print(f"next    : {lane:<7} (nothing ready)")
+    doing = [r["id"] for r in rows if r["state"] == "doing"]
+    if doing:
+        print(f"doing   : {', '.join(doing)}")
+    if EXEC_LOG.exists():
+        tail = [
+            ln
+            for ln in EXEC_LOG.read_text(encoding="utf-8", errors="replace").splitlines()
+            if ln.strip()
+        ][-3:]
+        for ln in tail:
+            print(f"recent  : {ln}")
+    print("start   : read RULES.md + AGENTS.md, then `scripts/board.py take`")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -293,6 +337,9 @@ def main() -> int:
     p_why = sub.add_parser("why")
     p_why.add_argument("id")
 
+    p_brief = sub.add_parser("brief")
+    p_brief.add_argument("--lanes", default="offline,decomp,docs")
+
     args = ap.parse_args()
     handlers = {
         "list": cmd_list,
@@ -303,6 +350,7 @@ def main() -> int:
         "state": cmd_state,
         "add": cmd_add,
         "why": cmd_why,
+        "brief": cmd_brief,
     }
     return handlers[args.cmd](args)
 

@@ -33,8 +33,9 @@ Do not override, soften, or reinterpret these rules unless the user explicitly u
 - Committing and pushing to `origin` is authorized without asking for explicit approval (unless restricted in `AGENTS.md`). Never push to external/third-party remotes or open external PRs without asking.
 - Keep commits small, atomic, and prefixed with the task ID when applicable (`T12: ...` or `WIP T12: ...`).
 
-## 6. Autonomy & Safety Boundaries
+## 6. Autonomy, Context & Safety Boundaries
 
 - **Irreversible or destructive actions require explicit user approval:** deleting save data, flashing hardware, modifying system configs, or publishing to external/public repos.
 - If a task does not fit within ~30 tool calls, stop, commit WIP, split the remaining work into smaller `TASKS.md` rows, and report what was completed.
 - Check `build/loop/PAUSE` before starting autonomous work; if present, stop immediately and make no changes.
+- **Interactive context hygiene:** Keep one chat per subsystem/milestone. After a clean commit + `TASKS.md`/`docs/STATUS.md` update (or after ~2–3 compactions), recommend starting a fresh chat so the next session loads clean state from disk instead of stale chat history. A fresh chat begins with `python3 scripts/board.py brief` (see `docs/AGENT_LOOP.md`).

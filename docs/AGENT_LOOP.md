@@ -28,7 +28,26 @@ scripts/step.sh exec
 python3 scripts/board.py list
 python3 scripts/board.py add --lane offline --task "..." --done-when "..."
 python3 scripts/board.py state T1 held
+python3 scripts/board.py brief
 ```
+
+## Interactive Sessions (Human in the Chat)
+
+The loop already rotates context for free: every `scripts/step.sh` step is a fresh
+`opencode run` process. A human chat is the only long-lived context in the system, so
+rotate it on purpose:
+
+- **One chat per milestone.** New subsystem, new phase, or a change of lane → new chat.
+- **Rotate after a clean commit** plus a `TASKS.md` / `docs/STATUS.md` update, after
+  ~2–3 compactions, or as soon as the chat's idea of the board stops matching
+  `python3 scripts/board.py list`.
+- **Never hand-write the handoff.** A new chat resumes from disk with
+  `python3 scripts/board.py brief` (branch, HEAD, tree state, pause flag, first `ready`
+  row per lane, last executor notes), then `RULES.md` + `AGENTS.md`.
+
+No script in this repository can close or restart a chat: that is a client action. What
+*is* automated is the handoff (`board.py brief`) and the loop's own rotation; `RULES.md`
+§6 keeps the human side honest.
 
 ## Steering & Pausing
 
