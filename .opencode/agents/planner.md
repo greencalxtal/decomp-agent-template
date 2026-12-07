@@ -1,7 +1,8 @@
 ---
 description: Keeps TASKS.md and PLAN.md aligned with verified results. Never edits source code or runs builds.
 mode: all
-model: opencode-go/deepseek-v4-pro
+model: anthropic/claude-opus-5-5
+# Fallback (OpenCode GO): opencode-go/qwen3.8-flash
 steps: 40
 permissions:
   - action: edit

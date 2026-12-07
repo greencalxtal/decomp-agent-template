@@ -2,6 +2,7 @@
 description: Claims and executes one ready task from TASKS.md, verifies with hard evidence, and commits before exiting.
 mode: all
 model: opencode-go/deepseek-v4.1-flash
+# For `decomp` lane (Ghidra / REA MCP), scripts/step.sh overrides to Opus 5.5 high (fallback: opencode-go/glm-5.3).
 steps: 40
 permissions:
   - action: shell

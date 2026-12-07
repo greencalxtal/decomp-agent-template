@@ -46,7 +46,9 @@ Project entrypoint for all AI coding agents (OpenCode, Claude Code, Codex, Antig
 - `docs/` — `STATUS.md`, `TOOLCHAIN.md`, `AGENT_LOOP.md`, subsystem notes
 - `.opencode/agents/` — `planner.md` and `executor.md` definitions
 
-## 5. Target-Specific Rules & Pitfalls
+## 5. Reverse Engineering & Verification Split
 
-- `<Add project-specific pitfalls here, e.g., linker limits, section padding, hardware constraints>`
+- **Understanding & naming (REA MCP / Ghidra):** Use the **REA MCP** (`rea_*` tools) when a disassembler/Ghidra session is active for struct recovery, vtable/xref tracing, jump-table inspection, and persisting recovered names/types (`define_native_data_types`, `set_address_name`, `set_comment`). Treat decompiler output as supporting evidence, not ground truth.
+- **Exact matching verification:** Always confirm final instruction/byte matching with the build & diff pipeline (`ninja`, `objdiff`, `report.json`, SHA-1 checks).
 - Use `scripts/board.py` for all `TASKS.md` mutations; never hand-edit table rows from an agent.
+- `<Add target-specific pitfalls here, e.g., linker limits, section padding, hardware constraints>`
