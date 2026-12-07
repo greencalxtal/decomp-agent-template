@@ -29,7 +29,8 @@ Do not override, soften, or reinterpret these rules unless the user explicitly u
 
 - **Always commit (or cleanly revert) before ending an executor turn**, even if a task is incomplete (`WIP <id>: <what is done, what remains>`). Never leave uncommitted WIP that blocks other lanes.
 - Stage only the files you touched (`git add <paths>`). Never `git add -A` or `git add .` blindly.
-- Never `git push --force`, never rewrite shared history, and never `git push` from an autonomous executor unless explicitly permitted in `AGENTS.md`.
+- Never `git push --force` and never rewrite shared history.
+- Committing and pushing to `origin` is authorized without asking for explicit approval (unless restricted in `AGENTS.md`). Never push to external/third-party remotes or open external PRs without asking.
 - Keep commits small, atomic, and prefixed with the task ID when applicable (`T12: ...` or `WIP T12: ...`).
 
 ## 6. Autonomy & Safety Boundaries
